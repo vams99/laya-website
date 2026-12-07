@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book · Laya Makeup Artist</title>
+<meta name="claude:search" content="A step-by-step booking form for a makeup artist: choose a service or wedding package, pick the date and venue, describe the look, add contact details, review and send. Calm blush and soft-gold styling with a progress bar, ending in a confirmation with a WhatsApp hand-off.">
+<meta name="description" content="Book your makeup in four short steps.">
+<link id="fontlink" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap">
+<style>
+/* VOICE: calm, reassuring, one question at a time
+   IDEA: a beauty appointment card filled in step by step
+   PICTURE: the form itself, with a soft progress line and a line-drawn lotus on the finish
+   COLOUR and TYPE: blush ground, muted plum, sage for progress, soft gold details; Cormorant + Jost
+   LAYOUT: one centred column; big tappable option cards; sticky Back/Next on phones */
+:root{color-scheme:light;--brand:#7a4a5b;--accent:#b8975a;--sage:#8da38a;--bg:#faf6f3;--ink:#2a1a20;--soft:color-mix(in srgb,var(--brand) 7%,var(--bg));--line:color-mix(in srgb,var(--brand) 18%,transparent);--head:"Cormorant Garamond",Georgia,serif;--body:"Jost",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--head);font-weight:600;line-height:1.08;text-wrap:balance;margin:0;color:var(--brand)}
+a{color:var(--brand)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 26px;border-radius:999px;background:var(--brand);color:#fff;text-decoration:none;font:500 16px var(--body);border:0;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--brand);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px max(5vw,18px);border-bottom:1px solid var(--line);background:color-mix(in srgb,#fff 60%,var(--bg))}
+.logo{font:600 26px/1 var(--head);color:var(--brand);text-decoration:none}
+.logo small{display:block;font:400 12px var(--body);color:var(--accent)}
+.back{font-size:15px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+</style>
+<header class="top">
+  <a class="logo" href="index.html" id="logo">Laya<small>Makeup Artist</small></a>
+  <a class="back" href="index.html">← Back to site</a>
+</header>
+
+<style>
+main{max-width:720px;margin:0 auto;padding:clamp(24px,5vw,56px) max(5vw,18px) 120px}
+.intro h1{font-size:clamp(36px,6vw,52px)}
+.intro p{margin:10px 0 0;color:color-mix(in srgb,var(--ink) 75%,transparent)}
+.prog{margin:28px 0 8px}
+.bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:25%;background:var(--sage);border-radius:4px;transition:width .4s ease}
+.labels{display:grid;grid-template-columns:repeat(5,1fr);margin-top:10px;font-size:13px;color:color-mix(in srgb,var(--ink) 55%,transparent)}
+.labels span.on{color:var(--brand);font-weight:500}
+.labels span:last-child{text-align:right}
+@media(max-width:480px){.labels span:not(.on){display:none}.labels{grid-template-columns:1fr}.labels span.on{text-align:left}}
+</style>
+<main>
+  <div class="intro" id="intro">
+    <h1>Book your makeup</h1>
+    <p>Four short steps, about two minutes. Laya will confirm her availability on WhatsApp.</p>
+    <div class="prog" aria-hidden="true"><div class="bar"><i id="barFill"></i></div>
+      <div class="labels" id="labels"><span>Service</span><span>Date &amp; venue</span><span>Your look</span><span>Your details</span><span>Review</span></div></div>
+  </div>
+
+<style>
+form{margin-top:18px}
+fieldset{border:0;margin:0;padding:clamp(22px,4vw,34px);border-radius:24px;background:#fff;border:1px solid var(--line);animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+legend{float:left;width:100%;padding:0;margin-bottom:6px;font:600 clamp(28px,4.5vw,36px)/1.1 var(--head);color:var(--brand)}
+.hint{clear:both;margin:0 0 20px;font-size:15px;color:color-mix(in srgb,var(--ink) 65%,transparent)}
+.q{font-weight:500;margin:26px 0 10px}
+.q:first-of-type{margin-top:4px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px}
+.opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:14px 16px;min-height:60px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px var(--body);cursor:pointer}
+.opt small{color:var(--brand);font-size:14px}
+.opt[aria-pressed=true]{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 8%,#fff);box-shadow:inset 0 0 0 1px var(--brand)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:15px var(--body);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+label{display:grid;gap:6px;font-size:15px;font-weight:500;margin-top:18px}
+label small{font-weight:400;color:color-mix(in srgb,var(--ink) 55%,transparent)}
+input,select,textarea{font:16px var(--body);padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:100%;min-height:50px}
+textarea{min-height:110px;resize:vertical}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;line-height:24px}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media(max-width:480px){.two{grid-template-columns:1fr}}
+.step{display:flex;align-items:center;gap:14px;margin-top:18px}
+.step button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font:500 22px var(--body);color:var(--brand);cursor:pointer}
+.step output{font:600 30px var(--head);color:var(--brand);min-width:2ch;text-align:center}
+.err{color:#a33a3a;font-size:15px;margin:16px 0 0;min-height:1em}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:22px}
+@media(max-width:600px){.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;padding:12px max(5vw,18px) calc(12px + env(safe-area-inset-bottom));background:color-mix(in srgb,#fff 94%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line)}.nav .btn{flex:1}}
+.sum{list-style:none;padding:0;margin:0}
+.sum li{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:4px 14px;padding:14px 0;border-top:1px solid var(--line);align-items:baseline}
+.sum li:first-child{border-top:0}
+.sum b{font-weight:500;font-size:14px;color:var(--accent)}
+.sum span{overflow-wrap:anywhere}
+.sum button{border:0;background:none;color:var(--brand);font:15px var(--body);text-decoration:underline;cursor:pointer;min-height:44px}
+@media(max-width:480px){.sum li{grid-template-columns:minmax(0,1fr) auto}.sum b{grid-column:1/-1}}
+</style>
+  <form name="booking" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="form" novalidate>
+    <input type="hidden" name="form-name" value="booking">
+    <p class="hidden"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+    <input type="hidden" name="ref" id="ref">
+    <input type="hidden" name="service" id="service">
+    <input type="hidden" name="events" id="events">
+    <input type="hidden" name="vibe" id="vibe">
+    <input type="hidden" name="trial" id="trial">
+    <input type="hidden" name="people" id="people" value="1">
+
+    <fieldset data-step="0">
+      <legend>What would you like to book?</legend>
+      <p class="hint">Pick one. You can change details later with Laya.</p>
+      <p class="q">Services</p>
+      <div class="opts" id="svcOpts"></div>
+      <p class="q" id="pkgQ">Wedding packages</p>
+      <div class="opts" id="pkgOpts"></div>
+      <p class="q">Which functions? <small>(choose all that apply)</small></p>
+      <div class="chips" id="evOpts"></div>
+    </fieldset>
+
+    <fieldset data-step="1" class="hidden">
+      <legend>When and where?</legend>
+      <p class="hint">If you have several functions, enter the first date and list the rest in the notes.</p>
+      <div class="two">
+        <label>Event date <input type="date" name="date" id="date" required></label>
+        <label>Time of day
+          <select name="time" id="time"><option>Morning / day</option><option>Afternoon</option><option>Evening</option><option>Not sure yet</option></select>
+        </label>
+      </div>
+      <label>Venue or area <input name="venue" id="venue" placeholder="e.g. hotel name, or home in Koramangala" required></label>
+      <p class="q">How many people need makeup?</p>
+      <div class="step"><button type="button" id="pm" aria-label="One fewer">−</button><output id="pv">1</output><button type="button" id="pp" aria-label="One more">+</button></div>
+    </fieldset>
+
+    <fieldset data-step="2" class="hidden">
+      <legend>Your look</legend>
+      <p class="hint">No need to be sure — this just helps Laya prepare.</p>
+      <p class="q">Your vibe</p>
+      <div class="chips" id="vibeOpts" data-f="vibe"></div>
+      <p class="q">Would you like a trial session?</p>
+      <div class="chips" id="trialOpts" data-f="trial"></div>
+      <label>Anything else? <small>outfit colours, skin concerns, other dates</small>
+        <textarea name="notes" id="notes"></textarea></label>
+      <label>Inspiration link <small>(optional — Instagram or Pinterest)</small>
+        <input name="inspiration" id="inspiration" type="url" inputmode="url" placeholder="https://"></label>
+    </fieldset>
+
+    <fieldset data-step="3" class="hidden">
+      <legend>Your details</legend>
+      <p class="hint">Laya will reply on WhatsApp.</p>
+      <label>Your name <input name="name" id="name" autocomplete="name" required></label>
+      <div class="two">
+        <label>WhatsApp number <input name="phone" id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91" required></label>
+        <label>Email <small>(optional)</small> <input name="email" id="email" type="email" autocomplete="email"></label>
+      </div>
+      <label>How did you hear about Laya?
+        <select name="heard" id="heard"><option value="">Choose one</option><option>Instagram</option><option>Friend or family</option><option>Google</option><option>Saw her work at an event</option><option>Other</option></select>
+      </label>
+    </fieldset>
+
+    <fieldset data-step="4" class="hidden">
+      <legend>Check and send</legend>
+      <p class="hint">Make sure everything looks right.</p>
+      <ul class="sum" id="sum"></ul>
+    </fieldset>
+
+    <p class="err" id="err" role="alert"></p>
+    <div class="nav">
+      <button class="btn ghost" type="button" id="prev">Back</button>
+      <button class="btn" type="button" id="next">Next</button>
+    </div>
+  </form>
+
+<style>
+.done{text-align:center;padding:clamp(28px,5vw,48px);border-radius:28px;background:#fff;border:1px solid var(--line);animation:in .4s ease both}
+.done svg{width:120px;margin:0 auto 10px;display:block;fill:none;stroke:var(--brand);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.done .f{fill:color-mix(in srgb,var(--accent) 26%,transparent)}
+.done h2{font-size:clamp(34px,6vw,46px)}
+.done p{max-width:46ch;margin:12px auto 0}
+.refno{display:inline-block;margin-top:16px;padding:6px 16px;border-radius:999px;background:var(--soft);font-weight:500;color:var(--brand)}
+.done .acts{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:26px}
+.wa{background:#2f7d5b}
+</style>
+  <section class="done hidden" id="done" aria-live="polite">
+    <svg viewBox="0 0 200 200" aria-hidden="true"><path class="f" d="M100 64 Q80 106 100 140 Q120 106 100 64Z"/><path class="f" d="M100 140 Q64 128 58 90 Q90 102 100 140Z"/><path class="f" d="M100 140 Q136 128 142 90 Q110 102 100 140Z"/><path d="M100 142 Q58 148 36 120 Q74 114 100 142Z"/><path d="M100 142 Q142 148 164 120 Q126 114 100 142Z"/><path d="M54 162 Q77 154 100 162 Q123 170 146 162"/><path d="M100 34V46M94 40H106"/></svg>
+    <h2 id="doneTitle">Thank you!</h2>
+    <p id="doneText"></p>
+    <span class="refno" id="doneRef"></span>
+    <div class="acts">
+      <a class="btn wa" id="doneWa" href="#" target="_blank" rel="noopener">Send details on WhatsApp</a>
+      <a class="btn ghost" href="index.html">Back to the site</a>
+    </div>
+  </section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FONTS={elegant:['Cormorant Garamond','Jost','family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500'],modern:['DM Serif Display','DM Sans','family=DM+Serif+Display&family=DM+Sans:wght@400;500'],classic:['Libre Baskerville','Lato','family=Libre+Baskerville:wght@400;700&family=Lato:wght@400;700']};
+const get=f=>fetch('content/'+f+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(_){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}},del(k){try{localStorage.removeItem(k)}catch(_){}}};
+
+let S={},step=0;const LAST=4;
+const steps=[...document.querySelectorAll('fieldset')];
+const t=new Date();const pad=n=>String(n).padStart(2,'0');
+const todayStr=`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`;
+$('date').min=todayStr;
+
+function theme(s){
+  const r=document.documentElement.style;
+  for(const [k,v] of [['primary','--brand'],['accent','--accent'],['sage','--sage'],['background','--bg']])if(s[k])r.setProperty(v,s[k]);
+  const f=FONTS[s.font]||FONTS.elegant;
+  $('fontlink').href='https://fonts.googleapis.com/css2?'+f[2]+'&display=swap';
+  r.setProperty('--head',`"${f[0]}",Georgia,serif`);r.setProperty('--body',`"${f[1]}",system-ui,sans-serif`);
+  if(s.name){$('logo').innerHTML=esc(s.name)+'<small>'+esc(s.tagline||'')+'</small>';document.title='Book · '+s.name}
+}
+
+/* single-choice option cards and chips write into hidden inputs */
+function optCards(el,items,field){
+  el.innerHTML=items.map(o=>`<button class="opt" type="button" aria-pressed="false" data-v="${esc(o.v)}">${esc(o.label)}${o.price?`<small>${esc(o.price)}</small>`:''}</button>`).join('');
+}
+function chipSet(el,vals){el.innerHTML=vals.map(v=>`<button class="chip" type="button" aria-pressed="false" data-v="${esc(v)}">${esc(v)}</button>`).join('')}
+function syncPressed(){
+  const sv=$('service').value;
+  document.querySelectorAll('#svcOpts .opt,#pkgOpts .opt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===sv));
+  const ev=$('events').value.split(', ').filter(Boolean);
+  document.querySelectorAll('#evOpts .chip').forEach(b=>b.setAttribute('aria-pressed',ev.includes(b.dataset.v)));
+  for(const f of ['vibe','trial'])document.querySelectorAll(`#${f}Opts .chip`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===$(f).value));
+  $('pv').textContent=$('people').value;
+}
+document.addEventListener('click',e=>{
+  const o=e.target.closest('.opt');
+  if(o){$('service').value=o.dataset.v;syncPressed();save();return}
+  const c=e.target.closest('.chip');if(!c)return;
+  const box=c.parentElement;
+  if(box.id==='evOpts'){
+    let ev=$('events').value.split(', ').filter(Boolean);const v=c.dataset.v;
+    ev=ev.includes(v)?ev.filter(x=>x!==v):[...ev,v];$('events').value=ev.join(', ');
+  }else if(box.dataset.f){$(box.dataset.f).value=c.dataset.v}
+  syncPressed();save();
+});
+$('pm').onclick=()=>{$('people').value=Math.max(1,+$('people').value-1);syncPressed();save()};
+$('pp').onclick=()=>{$('people').value=Math.min(20,+$('people').value+1);syncPressed();save()};
+
+/* draft memory */
+const FIELDS=['service','events','vibe','trial','people','date','time','venue','notes','inspiration','name','phone','email','heard'];
+function save(){const d={};FIELDS.forEach(k=>d[k]=$(k).value);store.set('laya-draft',d)}
+function load(d){if(!d)return;FIELDS.forEach(k=>{if(d[k]!=null&&d[k]!=='')$(k).value=d[k]})}
+$('form').addEventListener('input',save);
+
+/* steps */
+function check(i){
+  if(i===0&&!$('service').value)return 'Please choose a service or package.';
+  if(i===1){if(!$('date').value)return 'Please add your event date.';if($('date').value<todayStr)return 'That date has already passed.';if(!$('venue').value.trim())return 'Please add the venue or area.'}
+  if(i===3){if(!$('name').value.trim())return 'Please add your name.';if($('phone').value.replace(/\D/g,'').length<10)return 'Please add a WhatsApp number with at least 10 digits.';if($('email').value&&!$('email').checkValidity())return 'That email doesn\'t look right.'}
+  return '';
+}
+const nice=d=>{if(!d)return '';const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'long',year:'numeric'})};
+function rows(){return [
+  ['Booking',$('service').value,0],['Functions',$('events').value||'—',0],
+  ['Date',nice($('date').value)+' · '+$('time').value,1],['Venue',$('venue').value,1],['People',$('people').value,1],
+  ['Vibe',$('vibe').value||'Not sure yet',2],['Trial',$('trial').value||'—',2],['Notes',$('notes').value||'—',2],['Inspiration',$('inspiration').value||'—',2],
+  ['Name',$('name').value,3],['WhatsApp',$('phone').value,3],['Email',$('email').value||'—',3]]}
+function show(i){
+  step=i;steps.forEach((f,k)=>f.classList.toggle('hidden',k!==i));
+  $('barFill').style.width=((i+1)/(LAST+1)*100)+'%';
+  [...$('labels').children].forEach((s,k)=>s.classList.toggle('on',k===i));
+  $('prev').style.visibility=i?'visible':'hidden';
+  $('next').textContent=i===LAST?'Send booking request':'Next';
+  $('err').textContent='';
+  if(i===LAST)$('sum').innerHTML=rows().map(([k,v,s])=>`<li><b>${k}</b><span>${esc(v)}</span><button type="button" data-go="${s}">Edit</button></li>`).join('');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('sum').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(+b.dataset.go)});
+$('prev').onclick=()=>show(Math.max(0,step-1));
+$('next').onclick=()=>{
+  if(step<LAST){const m=check(step);if(m){$('err').textContent=m;return}show(step+1);return}
+  submit();
+};
+
+/* send */
+let CFG={};
+function waText(){return `Hi ${CFG.name||'Laya'}! I just sent a booking request (${$('ref').value}).\n\n`+rows().filter(r=>r[1]&&r[1]!=='—').map(([k,v])=>`${k}: ${v}`).join('\n')}
+async function submit(){
+  for(const i of [0,1,3]){const m=check(i);if(m){show(i);$('err').textContent=m;return}}
+  const n=new Date(),code=Math.random().toString(36).slice(2,5).toUpperCase();
+  $('ref').value=`LY-${String(n.getFullYear()).slice(2)}${pad(n.getMonth()+1)}${pad(n.getDate())}-${code}`;
+  const btn=$('next');btn.disabled=true;btn.textContent='Sending…';
+  const body=new URLSearchParams(new FormData($('form'))).toString();
+  let sent=false;
+  try{const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});sent=r.ok}catch(_){}
+  if(CFG.sheetUrl){try{await fetch(CFG.sheetUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});sent=true}catch(_){}}
+  btn.disabled=false;
+  const wa=String(CFG.whatsapp||'').replace(/\D/g,'');
+  $('doneWa').href=wa?`https://wa.me/${wa}?text=${encodeURIComponent(waText())}`:'index.html#book';
+  $('doneWa').classList.toggle('hidden',!wa);
+  $('doneRef').textContent='Reference '+$('ref').value;
+  const first=$('name').value.trim().split(/\s+/)[0];
+  if(sent){
+    $('doneTitle').textContent=`Thank you, ${first}!`;
+    $('doneText').textContent=`Your request is with ${CFG.name||'Laya'}. She'll message you on WhatsApp to confirm whether she's free on ${nice($('date').value)}. For a faster reply, send your details on WhatsApp too.`;
+    store.del('laya-draft');
+  }else{
+    $('doneTitle').textContent='Almost there';
+    $('doneText').textContent='Your request couldn\'t be sent online just now. Tap below to send the same details on WhatsApp instead — nothing you entered is lost.';
+  }
+  $('form').classList.add('hidden');$('intro').classList.add('hidden');$('done').classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* prefill from the main site */
+function incoming(){
+  let o={};try{o=JSON.parse(sessionStorage.getItem('laya-book')||'{}');sessionStorage.removeItem('laya-book')}catch(_){}
+  const q=new URLSearchParams(location.search);for(const [k,v] of q)o[k]=v;
+  return o;
+}
+
+Promise.all(['settings','services','packages','looks'].map(get)).then(([s,sv,pk,lk])=>{
+  CFG=s;theme(s);
+  const svcs=(sv.items||[]).map(x=>({v:x.name,label:x.name,price:x.price}));
+  optCards($('svcOpts'),[...svcs,{v:'Not sure yet',label:'Not sure yet',price:'Help me choose'}],'service');
+  const pks=(pk.items||[]).map(x=>({v:'Package: '+x.name,label:x.name,price:x.price}));
+  optCards($('pkgOpts'),pks,'service');$('pkgQ').classList.toggle('hidden',!pks.length);
+  chipSet($('evOpts'),[...(lk.items||[]).map(x=>x.event),'Party','Photoshoot','Other']);
+  chipSet($('vibeOpts'),['Natural','Soft glam','Bold','Traditional','Not sure yet']);
+  chipSet($('trialOpts'),['Yes, please','No, thanks','Not sure']);
+  load(store.get('laya-draft'));
+  const o=incoming();
+  if(o.service){const known=[...svcs,...pks].some(x=>x.v===o.service);$('service').value=known?o.service:''}
+  if(o.events)$('events').value=o.events;
+  if(o.vibe)$('vibe').value=o.vibe;
+  if(o.time&&[...$('time').options].some(x=>x.text===o.time))$('time').value=o.time;
+  if(o.date&&o.date>=todayStr)$('date').value=o.date;
+  if(o.notes)$('notes').value=o.notes;
+  syncPressed();save();show(0);
+});
+}
+</script>
+</body>
+</html>

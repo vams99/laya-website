@@ -1,0 +1,10 @@
+{
+  "items": [
+    { "image": "", "caption": "Classic red bridal", "category": "Bridal" },
+    { "image": "", "caption": "Soft glam reception", "category": "Bridal" },
+    { "image": "", "caption": "Sangeet night", "category": "Party" },
+    { "image": "", "caption": "Studio portrait", "category": "Editorial" },
+    { "image": "", "caption": "Dewy day look", "category": "Party" },
+    { "image": "", "caption": "Pre-wedding shoot", "category": "Editorial" }
+  ]
+}

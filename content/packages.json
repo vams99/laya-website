@@ -1,0 +1,55 @@
+{
+  "items": [
+    {
+      "name": "Haldi & Mehendi",
+      "includes": [
+        {
+          "text": "Makeup for 2 day functions"
+        },
+        {
+          "text": "Waterproof, light looks"
+        },
+        {
+          "text": "Touch-up kit for the day"
+        }
+      ],
+      "price": "From ₹9,000",
+      "featured": false
+    },
+    {
+      "name": "Complete wedding",
+      "includes": [
+        {
+          "text": "Haldi, Sangeet, Wedding and Reception"
+        },
+        {
+          "text": "One trial session"
+        },
+        {
+          "text": "Lashes and draping help"
+        },
+        {
+          "text": "Priority date booking"
+        }
+      ],
+      "price": "From ₹35,000",
+      "featured": true
+    },
+    {
+      "name": "Bride & family",
+      "includes": [
+        {
+          "text": "Bridal makeup"
+        },
+        {
+          "text": "Makeup for 3 family members"
+        },
+        {
+          "text": "Coordinated looks for photos"
+        }
+      ],
+      "price": "From ₹22,000",
+      "featured": false
+    }
+  ]
+}

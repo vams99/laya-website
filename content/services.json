@@ -1,0 +1,8 @@
+{
+  "items": [
+    { "name": "Bridal makeup", "description": "Skin prep, HD makeup, lashes and draping help for the big day.", "price": "From ₹15,000", "duration": "3 hrs" },
+    { "name": "Engagement & reception", "description": "A polished, photo-ready look for your evening events.", "price": "From ₹8,000", "duration": "2 hrs" },
+    { "name": "Party makeup", "description": "Soft glam or bold looks for parties and family functions.", "price": "From ₹3,500", "duration": "1 hr" },
+    { "name": "Photoshoot & editorial", "description": "Camera-ready makeup for portfolios, pre-wedding and brand shoots.", "price": "From ₹5,000", "duration": "1.5 hrs" }
+  ]
+}

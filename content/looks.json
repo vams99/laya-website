@@ -1,0 +1,148 @@
+{
+  "items": [
+    {
+      "event": "Haldi",
+      "mood": "Fresh & sunny",
+      "description": "A light, dewy base that survives turmeric and water, with tinted lips and a soft flush.",
+      "tip": "Waterproof everything and skip heavy foundation.",
+      "service": "Party makeup",
+      "colors": [
+        {
+          "color": "#d9b45a"
+        },
+        {
+          "color": "#e8b49a"
+        },
+        {
+          "color": "#c98a7a"
+        }
+      ],
+      "illustration": "auto"
+    },
+    {
+      "event": "Mehendi",
+      "mood": "Playful & bright",
+      "description": "Pops of colour on the eyes — greens, pinks or teal — over a glowing, natural base.",
+      "tip": "Pick one bold feature and keep the rest soft.",
+      "service": "Party makeup",
+      "colors": [
+        {
+          "color": "#8aa486"
+        },
+        {
+          "color": "#e6a9a2"
+        },
+        {
+          "color": "#c47a7f"
+        }
+      ],
+      "illustration": "auto"
+    },
+    {
+      "event": "Sangeet",
+      "mood": "Glam & dance-proof",
+      "description": "Shimmer lids, defined lashes and a long-wear base that holds through hours of dancing.",
+      "tip": "Setting spray and blotting papers are your best friends tonight.",
+      "service": "Engagement & reception",
+      "colors": [
+        {
+          "color": "#9a7fae"
+        },
+        {
+          "color": "#d8b26e"
+        },
+        {
+          "color": "#b07a8a"
+        }
+      ],
+      "illustration": "auto"
+    },
+    {
+      "event": "Wedding",
+      "mood": "Timeless bridal",
+      "description": "A flawless HD base, classic kohl-lined eyes and a rich red or maroon lip that lasts through every ritual.",
+      "tip": "Plan the look for 10–12 hours of wear and hundreds of photos.",
+      "service": "Bridal makeup",
+      "colors": [
+        {
+          "color": "#b98c5a"
+        },
+        {
+          "color": "#d99a8f"
+        },
+        {
+          "color": "#9c2f3a"
+        }
+      ],
+      "illustration": "auto"
+    },
+    {
+      "event": "Reception",
+      "mood": "Evening glow",
+      "description": "Soft or bold evening glam made for stage lights and flash — sculpted cheeks, luminous skin and a statement eye or lip.",
+      "tip": "Match the intensity to your outfit and the venue lighting.",
+      "service": "Engagement & reception",
+      "colors": [
+        {
+          "color": "#8c6a73"
+        },
+        {
+          "color": "#e0b7a6"
+        },
+        {
+          "color": "#a8656f"
+        }
+      ],
+      "illustration": "auto"
+    },
+    {
+      "event": "Engagement",
+      "mood": "Soft & romantic",
+      "description": "Rosy tones, soft-focus skin and a glossy lip — polished but light.",
+      "tip": "A good day to test ideas you're considering for the wedding.",
+      "service": "Engagement & reception",
+      "colors": [
+        {
+          "color": "#d4a9a6"
+        },
+        {
+          "color": "#f0cfc8"
+        },
+        {
+          "color": "#c98389"
+        }
+      ],
+      "illustration": "auto"
+    }
+  ],
+  "timeline": [
+    {
+      "daysBefore": 90,
+      "task": "Book your makeup artist and pick a trial date"
+    },
+    {
+      "daysBefore": 60,
+      "task": "Start a simple skincare routine — cleanse, hydrate, SPF"
+    },
+    {
+      "daysBefore": 30,
+      "task": "Makeup trial — bring outfit photos and jewellery"
+    },
+    {
+      "daysBefore": 14,
+      "task": "Last facial or clean-up (nothing new after this)"
+    },
+    {
+      "daysBefore": 7,
+      "task": "Confirm looks, timings and venue for every function"
+    },
+    {
+      "daysBefore": 2,
+      "task": "Rest, drink water, no new products"
+    },
+    {
+      "daysBefore": 0,
+      "task": "Wedding day — relax, I'll take care of the rest"
+    }
+  ]
+}

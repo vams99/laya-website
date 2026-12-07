@@ -1,0 +1,150 @@
+# Dashboard (Decap CMS) for Laya's website.
+# Laya logs in at https://YOUR-SITE.netlify.app/admin
+backend:
+  name: git-gateway
+  branch: main
+
+media_folder: "images/uploads"
+public_folder: "/images/uploads"
+
+collections:
+  - name: "site"
+    label: "My website"
+    editor: { preview: false }
+    files:
+      - label: "Home page & About"
+        name: "home"
+        file: "content/home.json"
+        fields:
+          - { label: "Note at top (clear when done)", name: "sampleNote", widget: "string", required: false }
+          - { label: "Big headline", name: "heroTitle", widget: "string" }
+          - { label: "Short intro", name: "heroText", widget: "text" }
+          - { label: "Main photo (optional)", name: "heroImage", widget: "image", required: false }
+          - { label: "Button text", name: "ctaText", widget: "string", default: "Book a date" }
+          - { label: "About heading", name: "aboutTitle", widget: "string" }
+          - { label: "About text (blank line = new paragraph)", name: "aboutText", widget: "text" }
+          - { label: "About photo (optional)", name: "aboutImage", widget: "image", required: false }
+          - label: "Highlights"
+            name: "highlights"
+            widget: "list"
+            required: false
+            fields:
+              - { label: "Text", name: "text", widget: "string" }
+
+      - label: "Wedding looks & countdown"
+        name: "looks"
+        file: "content/looks.json"
+        fields:
+          - label: "Looks (also colour the palette at the top)"
+            name: "items"
+            widget: "list"
+            summary: "{{fields.event}} — {{fields.mood}}"
+            fields:
+              - { label: "Event", name: "event", widget: "string" }
+              - { label: "Mood", name: "mood", widget: "string", required: false }
+              - { label: "Description", name: "description", widget: "text" }
+              - { label: "Tip", name: "tip", widget: "string", required: false }
+              - { label: "Service for booking", name: "service", widget: "string", required: false, hint: "Must match a service name exactly to pre-select it in the booking form" }
+              - { label: "Illustration", name: "illustration", widget: "select", default: "auto", options: ["auto", "haldi", "mehendi", "sangeet", "wedding", "reception", "engagement", "lotus"], hint: "auto picks one from the event name" }
+              - label: "Shades: eyes, cheeks, lips (in that order)"
+                name: "colors"
+                widget: "list"
+                fields:
+                  - { label: "Colour", name: "color", widget: "color", allowInput: true }
+          - label: "Countdown steps"
+            name: "timeline"
+            widget: "list"
+            summary: "{{fields.daysBefore}} days before — {{fields.task}}"
+            fields:
+              - { label: "Days before the wedding", name: "daysBefore", widget: "number", value_type: "int", min: 0 }
+              - { label: "What to do", name: "task", widget: "string" }
+
+      - label: "Services & prices"
+        name: "services"
+        file: "content/services.json"
+        fields:
+          - label: "Services"
+            name: "items"
+            widget: "list"
+            summary: "{{fields.name}} — {{fields.price}}"
+            fields:
+              - { label: "Service name", name: "name", widget: "string" }
+              - { label: "Description", name: "description", widget: "text", required: false }
+              - { label: "Price", name: "price", widget: "string", hint: "e.g. From ₹5,000", required: false }
+              - { label: "Duration", name: "duration", widget: "string", required: false }
+
+      - label: "Wedding packages"
+        name: "packages"
+        file: "content/packages.json"
+        fields:
+          - label: "Packages"
+            name: "items"
+            widget: "list"
+            summary: "{{fields.name}} — {{fields.price}}"
+            fields:
+              - { label: "Package name", name: "name", widget: "string" }
+              - { label: "Price", name: "price", widget: "string", required: false }
+              - { label: "Highlight as most loved", name: "featured", widget: "boolean", default: false }
+              - label: "What's included"
+                name: "includes"
+                widget: "list"
+                fields:
+                  - { label: "Item", name: "text", widget: "string" }
+
+      - label: "FAQ"
+        name: "faq"
+        file: "content/faq.json"
+        fields:
+          - label: "Questions"
+            name: "items"
+            widget: "list"
+            summary: "{{fields.q}}"
+            fields:
+              - { label: "Question", name: "q", widget: "string" }
+              - { label: "Answer", name: "a", widget: "text" }
+
+      - label: "Portfolio photos"
+        name: "gallery"
+        file: "content/gallery.json"
+        fields:
+          - label: "Photos"
+            name: "items"
+            widget: "list"
+            summary: "{{fields.caption}} ({{fields.category}})"
+            fields:
+              - { label: "Photo", name: "image", widget: "image", required: false }
+              - { label: "Caption", name: "caption", widget: "string", required: false }
+              - { label: "Category", name: "category", widget: "select", options: ["Bridal", "Party", "Editorial", "Other"], default: "Bridal" }
+
+      - label: "Client reviews"
+        name: "reviews"
+        file: "content/reviews.json"
+        fields:
+          - label: "Reviews (section hides when empty)"
+            name: "items"
+            widget: "list"
+            required: false
+            fields:
+              - { label: "What they said", name: "quote", widget: "text" }
+              - { label: "Client name", name: "name", widget: "string" }
+              - { label: "Occasion", name: "occasion", widget: "string", required: false }
+
+      - label: "Colours, fonts & contact"
+        name: "settings"
+        file: "content/settings.json"
+        fields:
+          - { label: "Name", name: "name", widget: "string" }
+          - { label: "Tagline", name: "tagline", widget: "string" }
+          - { label: "Main colour", name: "primary", widget: "color", allowInput: true }
+          - { label: "Highlight colour", name: "accent", widget: "color", allowInput: true }
+          - { label: "Soft green colour", name: "sage", widget: "color", allowInput: true }
+          - { label: "Background colour", name: "background", widget: "color", allowInput: true }
+          - { label: "Font style", name: "font", widget: "select", options: [{ label: "Elegant", value: "elegant" }, { label: "Modern", value: "modern" }, { label: "Classic", value: "classic" }] }
+          - { label: "Phone", name: "phone", widget: "string", required: false }
+          - { label: "WhatsApp number (digits with country code, e.g. 919876543210)", name: "whatsapp", widget: "string", required: false }
+          - { label: "Email", name: "email", widget: "string", required: false }
+          - { label: "Instagram username (without @)", name: "instagram", widget: "string", required: false }
+          - { label: "Location", name: "location", widget: "string", required: false }
+          - { label: "Hours", name: "hours", widget: "string", required: false }
+          - { label: "Footer line", name: "footer", widget: "string", required: false }
+          - { label: "Google Sheet link (from the setup guide)", name: "sheetUrl", widget: "string", required: false, hint: "Bookings are also added to this Google Sheet. Leave empty if not using it." }
