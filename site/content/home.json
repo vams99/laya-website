@@ -1,5 +1,5 @@
 {
-  "sampleNote": "Sample text and prices — Laya can change everything from the dashboard at /admin. Clear this line when done.",
+  "sampleNote": "ooooooooooo",
   "heroTitle": "Makeup that looks like you, on your best day",
   "heroText": "Bridal, party and photoshoot makeup with skin-first prep, long-wear products and a look planned around your outfit and lighting.",
   "heroImage": "",
@@ -8,8 +8,14 @@
   "aboutText": "I believe great makeup starts with great skin. Every booking begins with a short chat about your outfit, your venue and how you like to look, so the final result feels like you — just a little more radiant.\n\nI work with high-quality, long-wear products and keep a hygienic kit for every client.",
   "aboutImage": "",
   "highlights": [
-    { "text": "Trial sessions available" },
-    { "text": "Travels to venues" },
-    { "text": "Hair styling on request" }
+    {
+      "text": "Trial sessions available"
+    },
+    {
+      "text": "Travels to venues"
+    },
+    {
+      "text": "Hair styling on request"
+    }
   ]
 }
