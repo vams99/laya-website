@@ -5,8 +5,10 @@ backend:
   branch: main
 
 site_url: "/"
-display_url: "/"
-logo_url: "/admin/logo.svg"
+display_url: "View site"
+logo:
+  src: "/admin/logo.svg"
+  show_in_header: true
 
 media_folder: "site/images/uploads"
 public_folder: "/images/uploads"

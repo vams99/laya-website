@@ -9,14 +9,55 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Jost:wght@400;500&display=swap">
   <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
   <style>
-    /* Soft brand styling over the editor */
+    /* ---- Laya Studio look for the website editor ---- */
     body, button, input, textarea, select { font-family: "Jost", system-ui, sans-serif !important; }
     body { background: #faf6f3 !important; }
-    h1, h2 { font-family: "Cormorant Garamond", Georgia, serif !important; color: #7a4a5b !important; }
-    a[href*="#/collections"] { border-radius: 10px !important; }
-    [class*="AppHeader"], [class*="AppHeaderContent"] { box-shadow: 0 1px 0 rgba(122,74,91,.12) !important; }
-    [class*="CollectionTopContainer"], [class*="SidebarContainer"], [class*="ListCard"] { border-radius: 16px !important; }
-    [class*="PublishButton"], button[class*="DropdownButton"] { border-radius: 999px !important; }
+
+    /* Header */
+    [class*="AppHeaderContent"] { box-shadow: 0 1px 0 rgba(122,74,91,.12) !important; }
+    [class*="AppHeaderLogo"] img { max-height: 48px !important; padding: 8px 16px !important; }
+    [class*="AppHeaderNavLink"] { font-weight: 500 !important; }
+    [class*="AppHeaderSiteLink"] { color: #7a4a5b !important; font-weight: 500 !important; }
+    [class*="AvatarImage"], [class*="AvatarPlaceholderIcon"] { display: none !important; }                       /* hides the broken profile picture */
+    [class*="AvatarDropdownButton"]::before { content: "Account ▾"; font: 500 14px "Jost", sans-serif; color: #7a4a5b; }
+
+    /* Sidebar */
+    [class*="SidebarContainer"] { border-radius: 20px !important; box-shadow: 0 1px 0 rgba(122,74,91,.10) !important; }
+    [class*="SidebarHeading"] { font: 600 26px "Cormorant Garamond", Georgia, serif !important; color: #7a4a5b !important; }
+
+    /* Collection intro */
+    [class*="CollectionTopContainer"] { border-radius: 20px !important; }
+    [class*="CollectionTopHeading"] { font: 600 32px/1.1 "Cormorant Garamond", Georgia, serif !important; color: #7a4a5b !important; }
+    [class*="CollectionTopDescription"] { font-size: 15px !important; color: #6b5a60 !important; }
+
+    /* Section cards: compact, readable, with a short description of each */
+    ul[class*="CardsGrid"] { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)) !important; gap: 14px !important; margin-left: 0 !important; }
+    li[class*="GridCard"] { flex: none !important; width: auto !important; max-width: none !important; height: auto !important; min-height: 0 !important;
+      margin: 0 !important; border-radius: 18px !important; border: 1px solid rgba(122,74,91,.14) !important; box-shadow: none !important;
+      transition: border-color .2s, transform .2s !important; }
+    li[class*="GridCard"]:hover { border-color: #b8975a !important; transform: translateY(-2px); }
+    a[class*="GridCardLink"] { display: block !important; padding: 20px 22px 22px !important; height: auto !important; }
+    [class*="CardBody"] { padding: 0 !important; height: auto !important; min-height: 0 !important; }
+    [class*="CardBody"]::after { display: none !important; }
+    [class*="CardHeading"] { font: 600 25px/1.15 "Cormorant Garamond", Georgia, serif !important; color: #7a4a5b !important; margin: 0 !important; }
+    a[class*="GridCardLink"]::after, a[class*="ListCardLink"]::after { display: block; margin-top: 6px; font: 400 14.5px/1.45 "Jost", sans-serif; color: #6b5a60; }
+    a[href$="/entries/home"]::after     { content: "Headline, intro, About text and your photo"; }
+    a[href$="/entries/looks"]::after    { content: "Looks for each ceremony, their shades and the bridal countdown"; }
+    a[href$="/entries/services"]::after { content: "Your services, prices and durations"; }
+    a[href$="/entries/packages"]::after { content: "Wedding packages and what each includes"; }
+    a[href$="/entries/faq"]::after      { content: "Questions and answers shown on the site"; }
+    a[href$="/entries/gallery"]::after  { content: "Upload portfolio photos and pick their category"; }
+    a[href$="/entries/reviews"]::after  { content: "Real reviews from clients (hidden until you add one)"; }
+    a[href$="/entries/settings"]::after { content: "Colours, fonts, phone, WhatsApp, Instagram and hours"; }
+    li[class*="ListCard"] { border-radius: 14px !important; }
+    a[class*="ListCardLink"] { padding: 18px 22px !important; }
+    [class*="ListCardTitle"] { font: 500 17px "Jost", sans-serif !important; color: #2a1a20 !important; }
+
+    /* Editing screen */
+    [class*="PublishButton"], button[class*="DropdownButton"], [class*="ToolbarButton"] { border-radius: 999px !important; }
+    [class*="PublishedToolbarButton"], [class*="PublishButton"] { background-color: #7a4a5b !important; color: #fff !important; }
+
+    /* Back to dashboard */
     .studio-back {
       position: fixed; left: 16px; bottom: 16px; z-index: 400;
       display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
@@ -24,6 +65,7 @@
       font: 500 15px "Jost", system-ui, sans-serif; box-shadow: 0 10px 24px -12px #7a4a5b;
     }
     .studio-back:focus-visible { outline: 3px solid #b8975a; outline-offset: 3px; }
+    @media (max-width: 700px) { .studio-back { left: 10px; bottom: 10px; padding: 0 14px; font-size: 14px; } }
   </style>
 </head>
 <body>
