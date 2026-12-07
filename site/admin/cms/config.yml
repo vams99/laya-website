@@ -4,17 +4,23 @@ backend:
   name: git-gateway
   branch: main
 
-media_folder: "images/uploads"
+site_url: "/"
+display_url: "/"
+logo_url: "/admin/logo.svg"
+
+media_folder: "site/images/uploads"
 public_folder: "/images/uploads"
 
 collections:
   - name: "site"
     label: "My website"
+    label_singular: "page"
+    description: "Edit any part of your website below. Click Publish and the live site updates in about a minute."
     editor: { preview: false }
     files:
       - label: "Home page & About"
         name: "home"
-        file: "content/home.json"
+        file: "site/content/home.json"
         fields:
           - { label: "Note at top (clear when done)", name: "sampleNote", widget: "string", required: false }
           - { label: "Big headline", name: "heroTitle", widget: "string" }
@@ -33,7 +39,7 @@ collections:
 
       - label: "Wedding looks & countdown"
         name: "looks"
-        file: "content/looks.json"
+        file: "site/content/looks.json"
         fields:
           - label: "Looks (also colour the palette at the top)"
             name: "items"
@@ -61,7 +67,7 @@ collections:
 
       - label: "Services & prices"
         name: "services"
-        file: "content/services.json"
+        file: "site/content/services.json"
         fields:
           - label: "Services"
             name: "items"
@@ -75,7 +81,7 @@ collections:
 
       - label: "Wedding packages"
         name: "packages"
-        file: "content/packages.json"
+        file: "site/content/packages.json"
         fields:
           - label: "Packages"
             name: "items"
@@ -93,7 +99,7 @@ collections:
 
       - label: "FAQ"
         name: "faq"
-        file: "content/faq.json"
+        file: "site/content/faq.json"
         fields:
           - label: "Questions"
             name: "items"
@@ -105,7 +111,7 @@ collections:
 
       - label: "Portfolio photos"
         name: "gallery"
-        file: "content/gallery.json"
+        file: "site/content/gallery.json"
         fields:
           - label: "Photos"
             name: "items"
@@ -118,7 +124,7 @@ collections:
 
       - label: "Client reviews"
         name: "reviews"
-        file: "content/reviews.json"
+        file: "site/content/reviews.json"
         fields:
           - label: "Reviews (section hides when empty)"
             name: "items"
@@ -131,7 +137,7 @@ collections:
 
       - label: "Colours, fonts & contact"
         name: "settings"
-        file: "content/settings.json"
+        file: "site/content/settings.json"
         fields:
           - { label: "Name", name: "name", widget: "string" }
           - { label: "Tagline", name: "tagline", widget: "string" }

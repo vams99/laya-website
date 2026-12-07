@@ -289,7 +289,10 @@ async function submit(){
   const btn=$('next');btn.disabled=true;btn.textContent='Sending…';
   const body=new URLSearchParams(new FormData($('form'))).toString();
   let sent=false;
-  try{const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});sent=r.ok}catch(_){}
+  /* 1. Laya's own bookings server (shows in the admin dashboard) */
+  try{const r=await fetch('/api/bookings',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});sent=r.ok}catch(_){}
+  /* 2. Netlify Forms, which emails the booking as a backup */
+  try{const r=await fetch('/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});sent=sent||r.ok}catch(_){}
   if(CFG.sheetUrl){try{await fetch(CFG.sheetUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});sent=true}catch(_){}}
   btn.disabled=false;
   const wa=String(CFG.whatsapp||'').replace(/\D/g,'');

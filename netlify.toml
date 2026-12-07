@@ -1,7 +1,20 @@
+# Netlify settings for Laya's website.
+# The website lives in site/, the bookings server in netlify/functions/.
 [build]
-  publish = "."
+  publish = "site"
+  command = ""
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
 
 [[headers]]
   for = "/content/*"
   [headers.values]
     Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+    X-Frame-Options = "DENY"

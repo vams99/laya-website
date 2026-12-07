@@ -1,0 +1,9 @@
+{
+  "name": "laya-website",
+  "private": true,
+  "type": "module",
+  "description": "Laya's makeup artist website, booking server and admin dashboard",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.0"
+  }
+}

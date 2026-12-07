@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Laya Studio · Bookings</title>
+<link rel="icon" href="/admin/logo.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap">
+<style>
+/* VOICE: calm back office for a solo artist — clear, warm, nothing shouty
+   IDEA: an appointment book: date blocks on the left, the client on the right
+   PICTURE: the bookings list itself, led by four figures and the next three appointments
+   COLOUR and TYPE: blush ground, muted plum, sage for confirmed, amber for new; Cormorant + Jost
+   LAYOUT: top bar, stats row, toolbar, list; details slide in from the right (full screen on phones) */
+:root{color-scheme:light;--brand:#7a4a5b;--accent:#b8975a;--sage:#6f8f6b;--bg:#faf6f3;--card:#fff;--ink:#2a1a20;--mute:color-mix(in srgb,var(--ink) 58%,transparent);--line:color-mix(in srgb,var(--brand) 16%,transparent);--soft:color-mix(in srgb,var(--brand) 6%,var(--bg));--head:"Cormorant Garamond",Georgia,serif;--body:"Jost",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--head);font-weight:600;color:var(--brand);margin:0;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--brand);color:#fff;font-weight:500;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--brand);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.wa{background:#2f7d5b}
+.btn.danger{background:#a33a3a}
+.btn:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hidden{display:none!important}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:500;white-space:nowrap;background:var(--s-bg);color:var(--s-fg)}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+[data-s="New"]{--s-bg:#fbe9d0;--s-fg:#9a5a12}
+[data-s="Contacted"]{--s-bg:#e4ebf4;--s-fg:#3e5f86}
+[data-s="Confirmed"]{--s-bg:#e1eddf;--s-fg:#3f6b3a}
+[data-s="Advance paid"]{--s-bg:#cfe5cc;--s-fg:#2c5a28}
+[data-s="Done"]{--s-bg:#ececec;--s-fg:#5a5a5a}
+[data-s="Not available"],[data-s="Cancelled"]{--s-bg:#f6dede;--s-fg:#953737}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;padding:10px max(4vw,16px);background:color-mix(in srgb,#fff 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand img{width:34px;height:34px}
+.brand b{font:600 22px/1 var(--head);color:var(--brand)}
+.brand small{display:block;font-size:12px;color:var(--accent)}
+.tabs{display:flex;gap:4px;margin-left:12px}
+.tabs a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;color:var(--ink);text-decoration:none;font-size:15px}
+.tabs a.on{background:var(--soft);color:var(--brand);font-weight:500}
+.who{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute)}
+@media(max-width:760px){.tabs{display:none}.who span{display:none}}
+.mtabs{display:none}
+@media(max-width:760px){.mtabs{display:flex;gap:6px;padding:10px max(4vw,16px) 0;overflow-x:auto}.mtabs a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px}.mtabs a.on{background:var(--brand);border-color:var(--brand);color:#fff}}
+</style>
+<header class="bar">
+  <a class="brand" href="/admin/"><img src="/admin/logo.svg" alt=""><span><b>Laya Studio</b><small>Bookings &amp; website</small></span></a>
+  <nav class="tabs" aria-label="Sections"><a class="on" href="/admin/">Bookings</a><a href="/admin/cms/">Edit website</a><a href="/" target="_blank" rel="noopener">View site ↗</a></nav>
+  <div class="who hidden" id="who"><span id="whoEmail"></span><button class="btn ghost" id="logout" type="button">Log out</button></div>
+</header>
+<nav class="mtabs" aria-label="Sections"><a class="on" href="/admin/">Bookings</a><a href="/admin/cms/">Edit website</a><a href="/" target="_blank" rel="noopener">View site ↗</a></nav>
+
+<style>
+.gate{min-height:calc(100vh - 70px);display:grid;place-items:center;padding:24px}
+.gate .card{max-width:420px;width:100%;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:28px;padding:40px 30px}
+.gate svg{width:96px;margin:0 auto 8px;display:block}
+.gate h1{font-size:40px}
+.gate p{color:var(--mute);margin:10px 0 24px}
+</style>
+<section class="gate" id="gate">
+  <div class="card">
+    <svg viewBox="0 0 200 200" aria-hidden="true" fill="none" stroke="#7a4a5b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M100 64Q80 106 100 140 120 106 100 64Z" fill="#b8975a" fill-opacity=".25"/><path d="M100 140Q64 128 58 90 90 102 100 140Z" fill="#b8975a" fill-opacity=".25"/><path d="M100 140Q136 128 142 90 110 102 100 140Z" fill="#b8975a" fill-opacity=".25"/><path d="M100 142Q58 148 36 120 74 114 100 142ZM100 142Q142 148 164 120 126 114 100 142Z"/><path d="M54 162Q77 154 100 162 123 170 146 162"/></svg>
+    <h1>Welcome back</h1>
+    <p id="gateMsg">Log in to see your bookings and edit your website.</p>
+    <button class="btn" id="login" type="button">Log in</button>
+  </div>
+</section>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 80px}
+.hello{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.hello h1{font-size:clamp(34px,5vw,46px)}
+.hello p{margin:6px 0 0;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px;text-align:left;cursor:pointer}
+.stat b{display:block;font:600 clamp(34px,4vw,44px)/1 var(--head);color:var(--brand)}
+.stat span{font-size:14px;color:var(--mute)}
+.stat.alert b{color:#9a5a12}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.next{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 28px}
+.next h2{grid-column:1/-1;font-size:24px}
+.nx{display:flex;gap:14px;align-items:center;background:color-mix(in srgb,var(--sage) 9%,var(--card));border:1px solid color-mix(in srgb,var(--sage) 30%,transparent);border-radius:18px;padding:14px;cursor:pointer;text-align:left}
+.nx .d{flex:none}
+.nx em{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+@media(max-width:800px){.next{grid-template-columns:1fr}}
+</style>
+<main id="app" class="hidden">
+  <div class="hello">
+    <div><h1 id="hi">Bookings</h1><p id="sub">Loading your bookings…</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" id="refresh" type="button">Refresh</button><button class="btn ghost" id="export" type="button">Export CSV</button></div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="next hidden" id="next"></div>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.search{flex:1 1 240px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:16px}
+.sort{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:15px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px;scrollbar-width:thin}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
+.chip b{font-weight:500;color:var(--mute);margin-left:4px}
+.chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.chip[aria-pressed=true] b{color:#fff}
+.list{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:64px minmax(0,1.4fr) minmax(0,1.2fr) minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 18px;cursor:pointer;text-align:left;width:100%}
+.row:hover{border-color:color-mix(in srgb,var(--brand) 35%,transparent)}
+.d{width:60px;height:64px;border-radius:14px;background:var(--soft);display:grid;place-items:center;align-content:center;line-height:1}
+.d b{font:600 28px/1 var(--head);color:var(--brand)}
+.d span{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute);margin-top:3px}
+.d.none b{font-size:20px}
+.row h3{font:500 17px var(--body);color:var(--ink)}
+.row p{margin:2px 0 0;font-size:14px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .when{font-size:14px;color:var(--mute)}
+.new-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d9822b;margin-left:6px;vertical-align:middle}
+@media(max-width:860px){.row{grid-template-columns:60px minmax(0,1fr) auto;gap:12px}.row .c3,.row .c4{display:none}}
+.empty{text-align:center;padding:48px 20px;border:1px dashed var(--line);border-radius:20px;color:var(--mute)}
+.empty h3{font-size:28px;margin-bottom:6px}
+</style>
+  <div class="tools">
+    <input class="search" id="q" type="search" placeholder="Search name, phone, venue, reference…" aria-label="Search bookings">
+    <select class="sort" id="sort" aria-label="Sort bookings"><option value="event">Event date (soonest first)</option><option value="recent">Newest requests first</option></select>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Filter by status"></div>
+  <div class="list" id="list"></div>
+</main>
+
+<style>
+.scrim{position:fixed;inset:0;z-index:40;background:rgba(42,26,32,.32);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:50;width:min(560px,100%);background:var(--bg);box-shadow:-20px 0 50px -30px rgba(0,0,0,.4);transform:translateX(102%);transition:transform .3s ease;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dh{display:flex;align-items:flex-start;gap:12px;padding:20px 22px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+.dh h2{font-size:32px}
+.dh .ref{font-size:14px;color:var(--mute);margin-top:4px}
+.x{margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px;cursor:pointer;flex:none}
+.db{flex:1;overflow-y:auto;padding:20px 22px 30px;display:grid;gap:22px;align-content:start}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.sec h4{margin:0 0 10px;font-size:13px;font-weight:500;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+.facts{margin:0;display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr);gap:8px 14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.facts dt{color:var(--mute);font-size:14px}
+.facts dd{margin:0;overflow-wrap:anywhere}
+.facts a{color:var(--brand)}
+.st{display:flex;flex-wrap:wrap;gap:6px}
+.st button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px}
+.st button[aria-pressed=true]{background:var(--s-bg);color:var(--s-fg);border-color:currentColor;font-weight:500}
+label.f{display:grid;gap:6px;font-size:14px;font-weight:500}
+label.f input,label.f textarea{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:11px 14px;font-size:16px;width:100%}
+label.f textarea{min-height:110px;resize:vertical}
+.saveRow{display:flex;align-items:center;gap:12px}
+.saved{font-size:14px;color:var(--sage)}
+.del{border-top:1px solid var(--line);padding-top:18px}
+.del p{margin:0 0 10px;font-size:14px;color:var(--mute)}
+.wamenu{display:grid;gap:8px}
+.wamenu a{display:block;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.wamenu a b{display:block;font-weight:500;color:#2f7d5b}
+.wamenu a span{font-size:14px;color:var(--mute)}
+</style>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="dName" role="dialog">
+  <div class="dh"><div><h2 id="dName"></h2><div class="ref" id="dRef"></div></div><button class="x" id="dClose" type="button" aria-label="Close">×</button></div>
+  <div class="db" id="dBody"></div>
+</aside>
+
+<style>
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);z-index:60;background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-size:15px;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STATUSES=['New','Contacted','Confirmed','Advance paid','Done','Not available','Cancelled'];
+const ACTIVE=['New','Contacted','Confirmed','Advance paid'];
+let all=[],filter='Open',user=null,openId=null,timer=null;
+const id=window.netlifyIdentity;
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)}
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const parseD=v=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return null;const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=(v,o)=>{const d=parseD(v);return d?d.toLocaleDateString('en-IN',o||{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'No date'};
+const ago=iso=>{const s=(Date.now()-new Date(iso))/1000;if(s<90)return 'just now';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';const d=Math.round(s/86400);return d+(d>1?' days':' day')+' ago'};
+const waNum=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length===10)d='91'+d;if(d.length===11&&d[0]==='0')d='91'+d.slice(1);return d};
+const first=n=>String(n||'').trim().split(/\s+/)[0]||'there';
+
+/* ---------- API ---------- */
+async function api(method,qs,body){
+  const token=user?await user.jwt():'';
+  const r=await fetch('/api/bookings'+(qs||''),{method,headers:{'content-type':'application/json',authorization:'Bearer '+token},body:body?JSON.stringify(body):undefined});
+  if(r.status===401){toast('Please log in again');showGate();throw new Error('auth')}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||'Something went wrong');
+  return j;
+}
+async function load(quiet){
+  try{
+    const j=await api('GET');all=j.bookings||[];render();
+    if(openId){const b=all.find(x=>x.id===openId);if(b)openDrawer(b,true)}
+    if(!quiet)toast('Bookings updated');
+  }catch(e){if(e.message!=='auth'){$('sub').textContent='Could not load bookings: '+e.message;}}
+}
+
+/* ---------- views ---------- */
+function counts(){const c={Open:0,All:all.length};STATUSES.forEach(s=>c[s]=0);all.forEach(b=>{c[b.status]=(c[b.status]||0)+1;if(ACTIVE.includes(b.status))c.Open++});return c}
+function render(){
+  const c=counts(),t=today(),in30=new Date(t);in30.setDate(in30.getDate()+30);
+  const upcoming=all.filter(b=>ACTIVE.includes(b.status)&&parseD(b.date)&&parseD(b.date)>=t);
+  const month=all.filter(b=>{const d=parseD(b.date);return d&&d.getMonth()===t.getMonth()&&d.getFullYear()===t.getFullYear()&&['Confirmed','Advance paid','Done'].includes(b.status)}).length;
+  const h=new Date().getHours();
+  $('hi').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+(user&&user.user_metadata&&user.user_metadata.full_name?', '+first(user.user_metadata.full_name):'');
+  $('sub').textContent=c.New?`${c.New} new request${c.New>1?'s':''} waiting for a reply.`:all.length?'You\'re all caught up.':'No bookings yet — they\'ll appear here as soon as someone books.';
+  $('stats').innerHTML=[
+    ['New',c.New,'New requests',c.New?'alert':''],
+    ['Upcoming',upcoming.filter(b=>parseD(b.date)<=in30).length,'Events in the next 30 days',''],
+    ['Confirmed',c.Confirmed+c['Advance paid'],'Confirmed bookings',''],
+    ['Month',month,'Booked this month','']
+  ].map(([k,v,l,cls])=>`<button class="stat ${cls}" type="button" data-k="${k}"><b>${v}</b><span>${l}</span></button>`).join('');
+  const nx=upcoming.filter(b=>['Confirmed','Advance paid'].includes(b.status)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
+  $('next').classList.toggle('hidden',!nx.length);
+  $('next').innerHTML='<h2>Next up</h2>'+nx.map(b=>`<button class="nx" type="button" data-id="${esc(b.id)}">${dateBlock(b.date)}<span><b>${esc(b.name)}</b><em>${esc(b.service||'')}${b.venue?' · '+esc(b.venue):''}</em></span></button>`).join('');
+  $('chips').innerHTML=['Open','All',...STATUSES].map(s=>`<button class="chip" type="button" data-f="${esc(s)}" aria-pressed="${s===filter}">${s==='Open'?'Open (active)':s}<b>${c[s]||0}</b></button>`).join('');
+  drawList();
+}
+function dateBlock(v){const d=parseD(v);return d?`<span class="d"><b>${d.getDate()}</b><span>${d.toLocaleDateString('en-IN',{month:'short'})}</span></span>`:'<span class="d none"><b>—</b><span>no date</span></span>'}
+function visible(){
+  const q=$('q').value.trim().toLowerCase();
+  let r=all.filter(b=>filter==='All'||(filter==='Open'?ACTIVE.includes(b.status):b.status===filter));
+  if(q)r=r.filter(b=>[b.name,b.phone,b.email,b.venue,b.ref,b.service,b.events,b.adminNotes].join(' ').toLowerCase().includes(q));
+  if($('sort').value==='event'){const t=today();r.sort((a,b)=>{const da=parseD(a.date),db=parseD(b.date);const ka=da?(da<t?2:0):1,kb=db?(db<t?2:0):1;if(ka!==kb)return ka-kb;if(!da||!db)return 0;return ka===2?db-da:da-db})}
+  else r.sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));
+  return r;
+}
+function drawList(){
+  const r=visible();
+  if(!all.length){$('list').innerHTML='<div class="empty"><h3>No bookings yet</h3><p>Share your booking link: <b>'+esc(location.origin)+'/book.html</b></p></div>';return}
+  if(!r.length){$('list').innerHTML='<div class="empty"><h3>Nothing here</h3><p>No bookings match this filter or search.</p></div>';return}
+  $('list').innerHTML=r.map(b=>`<button class="row" type="button" data-id="${esc(b.id)}">
+    ${dateBlock(b.date)}
+    <span><h3>${esc(b.name)}${b.status==='New'?'<i class="new-dot" title="New"></i>':''}</h3><p>${esc(b.service||'—')}${b.events?' · '+esc(b.events):''}</p></span>
+    <span class="c3"><p>${esc(b.venue||'No venue')}</p><p>${esc(b.people||1)} ${+b.people>1?'people':'person'}${b.time?' · '+esc(b.time):''}</p></span>
+    <span class="c4 when">Received ${esc(ago(b.createdAt))}</span>
+    <span class="pill" data-s="${esc(b.status)}">${esc(b.status)}</span></button>`).join('');
+}
+
+/* ---------- details drawer ---------- */
+function waLinks(b){
+  const n=waNum(b.phone);if(!n)return '';
+  const when=b.date?fmt(b.date,{day:'numeric',month:'long'}):'your date';const svc=b.service||'makeup';
+  const T=[
+    ['Reply to request','Thanks them and says you\'ll confirm soon',`Hi ${first(b.name)}! Thank you for your booking request${b.ref?' ('+b.ref+')':''} for ${svc} on ${when}. I'll confirm my availability shortly. — Laya`],
+    ['I\'m available','Confirms the date is free',`Hi ${first(b.name)}! Good news — I'm available on ${when} for your ${svc}. Shall I block the date for you? I'll share the details for confirming the booking.`],
+    ['Not available','Politely declines the date',`Hi ${first(b.name)}, thank you so much for thinking of me. I'm sorry, I'm already booked on ${when}. If your plans are flexible or you have other functions, I'd love to help with those.`],
+    ['Ask for details','Asks for missing information',`Hi ${first(b.name)}! Thanks for your request. Could you share a few more details — your outfit colours, the venue timings and any looks you love? Photos are welcome.`],
+    ['Open chat','Starts an empty chat','']
+  ];
+  return T.map(([t,s,m])=>`<a href="https://wa.me/${n}${m?'?text='+encodeURIComponent(m):''}" target="_blank" rel="noopener"><b>${t}</b><span>${s}</span></a>`).join('');
+}
+function openDrawer(b,keep){
+  openId=b.id;
+  $('dName').textContent=b.name;
+  $('dRef').innerHTML=`${b.ref?esc(b.ref)+' · ':''}received ${esc(ago(b.createdAt))} · <span class="pill" data-s="${esc(b.status)}">${esc(b.status)}</span>`;
+  const facts=[['Event date',b.date?fmt(b.date)+(b.time?' · '+b.time:''):'—'],['Booking',b.service],['Functions',b.events],['Venue',b.venue],['People',b.people],['Vibe',b.vibe],['Trial',b.trial],['Notes',b.notes],['Inspiration',b.inspiration?`<a href="${esc(/^https?:\/\//.test(b.inspiration)?b.inspiration:'https://'+b.inspiration)}" target="_blank" rel="noopener nofollow">${esc(b.inspiration)}</a>`:''],['Phone',b.phone?`<a href="tel:${esc(b.phone.replace(/[^\d+]/g,''))}">${esc(b.phone)}</a>`:''],['Email',b.email?`<a href="mailto:${esc(b.email)}">${esc(b.email)}</a>`:''],['Heard from',b.heard]];
+  if(keep&&document.activeElement&&$('dBody').contains(document.activeElement))return;
+  $('dBody').innerHTML=`
+    <div class="sec"><h4>Reply on WhatsApp</h4><div class="wamenu">${waLinks(b)||'<p>No valid phone number.</p>'}</div></div>
+    <div class="sec"><h4>Status</h4><div class="st" id="stBtns">${STATUSES.map(s=>`<button type="button" data-s="${s}" aria-pressed="${s===b.status}">${s}</button>`).join('')}</div></div>
+    <div class="sec"><h4>Booking details</h4><dl class="facts">${facts.filter(f=>f[1]).map(([k,v])=>`<dt>${k}</dt><dd>${k==='Inspiration'||k==='Phone'||k==='Email'?v:esc(v)}</dd>`).join('')}</dl></div>
+    <div class="sec"><h4>Your notes</h4>
+      <label class="f">Quote <input id="fQuote" value="${esc(b.quote)}" placeholder="e.g. ₹18,000 incl. travel"></label>
+      <label class="f" style="margin-top:12px">Private notes <textarea id="fNotes" placeholder="Advance received, timings, reminders…">${esc(b.adminNotes)}</textarea></label>
+      <div class="saveRow" style="margin-top:12px"><button class="btn" id="fSave" type="button">Save notes</button><span class="saved" id="fSaved"></span></div>
+    </div>
+    <div class="del"><p>Delete this booking permanently?</p><button class="btn ghost" id="delAsk" type="button">Delete booking</button>
+      <span id="delConfirm" class="hidden"><button class="btn danger" id="delYes" type="button">Yes, delete</button> <button class="btn ghost" id="delNo" type="button">Keep it</button></span></div>`;
+  $('stBtns').onclick=async e=>{const s=e.target.closest('button');if(!s||s.dataset.s===b.status)return;await save(b.id,{status:s.dataset.s},'Status: '+s.dataset.s)};
+  $('fSave').onclick=()=>save(b.id,{quote:$('fQuote').value,adminNotes:$('fNotes').value},'Notes saved');
+  $('delAsk').onclick=()=>{$('delAsk').classList.add('hidden');$('delConfirm').classList.remove('hidden')};
+  $('delNo').onclick=()=>{$('delAsk').classList.remove('hidden');$('delConfirm').classList.add('hidden')};
+  $('delYes').onclick=async()=>{try{await api('DELETE','?id='+encodeURIComponent(b.id));all=all.filter(x=>x.id!==b.id);closeDrawer();render();toast('Booking deleted')}catch(e){if(e.message!=='auth')toast(e.message)}};
+  $('drawer').classList.add('on');$('scrim').classList.add('on');$('drawer').setAttribute('aria-hidden','false');
+  if(!keep)setTimeout(()=>$('dClose').focus(),50);
+}
+async function save(bid,patch,msg){
+  try{const j=await api('PATCH','?id='+encodeURIComponent(bid),patch);const i=all.findIndex(x=>x.id===bid);if(i>-1)all[i]=j.booking;render();openDrawer(j.booking,false);toast(msg);if(patch.adminNotes!==undefined)$('fSaved').textContent='Saved'}
+  catch(e){if(e.message!=='auth')toast(e.message)}
+}
+function closeDrawer(){openId=null;$('drawer').classList.remove('on');$('scrim').classList.remove('on');$('drawer').setAttribute('aria-hidden','true')}
+$('dClose').onclick=closeDrawer;$('scrim').onclick=closeDrawer;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openId)closeDrawer()});
+document.addEventListener('click',e=>{
+  const r=e.target.closest('.row,.nx');if(r){const b=all.find(x=>x.id===r.dataset.id);if(b)openDrawer(b);return}
+  const c=e.target.closest('.chip');if(c){filter=c.dataset.f;render();return}
+  const s=e.target.closest('.stat');if(s){filter=s.dataset.k==='New'?'New':s.dataset.k==='Confirmed'?'Confirmed':'Open';$('sort').value='event';render();$('chips').scrollIntoView({behavior:'smooth',block:'nearest'})}
+});
+$('q').addEventListener('input',drawList);$('sort').addEventListener('change',drawList);
+$('refresh').onclick=()=>load();
+$('export').onclick=()=>{
+  const cols=['ref','status','name','phone','email','service','events','date','time','venue','people','vibe','trial','notes','inspiration','heard','quote','adminNotes','createdAt'];
+  const cell=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const csv=[cols.join(','),...visible().map(b=>cols.map(k=>cell(b[k])).join(','))].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='laya-bookings.csv';document.body.appendChild(a);a.click();a.remove();
+};
+
+/* ---------- login ---------- */
+function showGate(msg){user=null;clearInterval(timer);$('gate').classList.remove('hidden');$('app').classList.add('hidden');$('who').classList.add('hidden');if(msg)$('gateMsg').textContent=msg;closeDrawer()}
+function showApp(u){
+  user=u;$('gate').classList.add('hidden');$('app').classList.remove('hidden');$('who').classList.remove('hidden');$('whoEmail').textContent=u.email;
+  load(true);clearInterval(timer);timer=setInterval(()=>{if(!document.hidden&&!openId)load(true)},60000);
+}
+$('login').onclick=()=>id?id.open('login'):toast('Login is unavailable — check that Identity is enabled in Netlify');
+$('logout').onclick=()=>id&&id.logout();
+if(id){
+  id.on('init',u=>u?showApp(u):showGate());
+  id.on('login',u=>{id.close();showApp(u)});
+  id.on('logout',()=>showGate('You have logged out.'));
+  id.on('error',()=>showGate('Login is unavailable — check that Identity is enabled in Netlify.'));
+  id.init();
+}else showGate('Login is unavailable right now. Please reload the page.');
+}
+</script>
+</body>
+</html>

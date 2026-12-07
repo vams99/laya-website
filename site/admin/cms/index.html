@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Edit website · Laya Studio</title>
+  <link rel="icon" href="/admin/logo.svg">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Jost:wght@400;500&display=swap">
+  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+  <style>
+    /* Soft brand styling over the editor */
+    body, button, input, textarea, select { font-family: "Jost", system-ui, sans-serif !important; }
+    body { background: #faf6f3 !important; }
+    h1, h2 { font-family: "Cormorant Garamond", Georgia, serif !important; color: #7a4a5b !important; }
+    a[href*="#/collections"] { border-radius: 10px !important; }
+    [class*="AppHeader"], [class*="AppHeaderContent"] { box-shadow: 0 1px 0 rgba(122,74,91,.12) !important; }
+    [class*="CollectionTopContainer"], [class*="SidebarContainer"], [class*="ListCard"] { border-radius: 16px !important; }
+    [class*="PublishButton"], button[class*="DropdownButton"] { border-radius: 999px !important; }
+    .studio-back {
+      position: fixed; left: 16px; bottom: 16px; z-index: 400;
+      display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px;
+      border-radius: 999px; background: #7a4a5b; color: #fff; text-decoration: none;
+      font: 500 15px "Jost", system-ui, sans-serif; box-shadow: 0 10px 24px -12px #7a4a5b;
+    }
+    .studio-back:focus-visible { outline: 3px solid #b8975a; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <a class="studio-back" href="/admin/">← Bookings dashboard</a>
+  <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
+</body>
+</html>
